@@ -1,0 +1,55 @@
+# FAQ
+
+### My decompressed file is corrupted / different size
+
+You decoded with different settings than you encoded. `-w` and `-l` are **not**
+stored in the stream. Decode with the same values (use `-v` when encoding to
+print them). This is the single most common report upstream (issues #56, #89,
+#93).
+
+### `-w 15` produces a bigger file
+
+Fixed in 0.5.0. Before, positions in the search index were signed 16-bit and
+overflowed at the maximum window, so the encoder emitted literals only (exactly
+9/8 of the input) and could loop forever on inputs of 32 KiB or more (upstream
+issues #55, #86).
+
+### Compressing an empty file fails
+
+Fixed in 0.5.0 (upstream issue #57): the encoder underflowed a loop bound and
+read past the input buffer.
+
+### My decoder loops forever when the output buffer is exactly the right size
+
+Fixed in 0.5.0 (upstream issue #74): `heatshrink_decoder_poll()` returned
+`HSDR_POLL_MORE` while waiting for input if the output buffer happened to be
+full.
+
+### Why does incompressible data grow by 12.5 %?
+
+Every byte is emitted as a literal: one tag bit plus eight data bits, with no
+byte alignment. That is the format (upstream issues #17, #99). If that matters,
+batch such data in your container or use a different codec for it.
+
+### Can two threads share one encoder/decoder?
+
+No. One object per stream, one thread per object. The library keeps no global
+state, so separate objects are safe in separate threads.
+
+### Why not just use zlib / zstd?
+
+heatshrink targets very small decoders and bounded memory, not maximum ratio.
+That is why it is used in bootloaders, firmware updaters and small embedded
+targets. If you can afford zlib, use zlib.
+
+### Is the output compatible with upstream heatshrink?
+
+Yes for `-w 4` .. `-w 14`: byte-identical to 0.4.1, verified on 198
+file/parameter combinations. At `-w 15` the output differs because 0.4.1 is
+broken there; 0.5.0 streams still decode with the 0.4.1 decoder.
+
+### Windows: my non-ASCII filenames are mangled
+
+The CLI uses `main(int, char **)` and the ANSI code page. Pipe the data instead
+(`type file | heatshrink -e > out`) or use the library with your own file
+handling.
