@@ -33,6 +33,13 @@ Fixed in 0.5.0 (upstream issue #74): `heatshrink_decoder_poll()` returned
 `HSDR_POLL_MORE` while waiting for input if the output buffer happened to be
 full.
 
+### How do I detect a corrupted or truncated file?
+
+Encode with `-c` (which implies `-f`): the frame carries the uncompressed size
+and a CRC32, and decoding verifies them, failing with status 1 and deleting the
+partial output if anything is off. Plain `-f` frames and raw streams carry no
+checksum by design, so add one in your container if you need it there.
+
 ### Why does incompressible data grow by 12.5 %?
 
 Every byte is emitted as a literal: one tag bit plus eight data bits, with no

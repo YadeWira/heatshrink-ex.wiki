@@ -16,6 +16,7 @@ streams are switched to binary mode, so piping does not corrupt data.
 | `-l BITS` | back-reference length bits, 3..`w-1` (default 4) |
 | `-i SIZE` | decoder input buffer size in bytes (default 256) |
 | `-f` | encode: write an 8-byte frame header; decode: require one |
+| `-c` | encode: add uncompressed size and CRC32 to the frame (implies `-f`) |
 | `-r` | decode: treat the input as raw, never as a framed stream |
 | `-v` | print input/output sizes and ratio |
 | `-V` | print version and exit |
@@ -31,6 +32,9 @@ parsing.
 
     heatshrink -e -f -w 13 -l 5 data.bin data.hs   # framed stream
     heatshrink -d data.hs out.bin                  # settings come from the frame
+
+    heatshrink -e -c -w 13 -l 5 data.bin data.hs   # framed + size + CRC32
+    heatshrink -d data.hs out.bin                  # verified while decoding
 
     cat data.bin | heatshrink -e | ssh host 'heatshrink -d > data.bin'
 
@@ -50,15 +54,29 @@ parsing.
 | 6 | 1 | `window_sz2` (4..15) |
 | 7 | 1 | `lookahead_sz2` (3..14) |
 
-The payload is still the raw heatshrink stream, so there is no length field and
-no checksum: integrity belongs to the container. Decoding detects the header by
+The payload is still the raw heatshrink stream. With `-f` alone there is no
+length field and no checksum: integrity belongs to the container.
+
+`-c` adds twelve more bytes (flag bit 0 set):
+
+| offset | bytes | field |
+|---|---|---|
+| 8 | 8 | uncompressed size, 64-bit little endian |
+| 16 | 4 | IEEE CRC32 of the uncompressed data, 32-bit little endian |
+
+Decoding verifies both and exits with status 1 (removing the partial output
+file) on a mismatch. `-c` reads the input twice, so it needs a regular input
+file; the checksum is in the header, so decoding from a pipe still works.
+
+Decoding detects the header by
 its magic and takes the settings from it; a command line `-w`/`-l` that
 contradicts the header is an error. `-f` on decode requires a framed input,
 `-r` forces raw interpretation (useful for the very unlikely raw stream that
 starts with the magic).
 
 Frames are opt-in: without `-f` the output is unchanged raw heatshrink, byte
-compatible with upstream 0.4.x. Binaries older than 0.6.0 will decode a framed
+compatible with upstream 0.4.x. Frames written by 0.6.0 (`-f` without `-c`)
+carry no checksum and keep decoding. Binaries older than 0.6.0 will decode a framed
 file as garbage, so keep raw streams for embedded targets.
 
 ## The one thing everybody gets wrong

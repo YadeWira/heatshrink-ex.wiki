@@ -37,6 +37,17 @@ Debug builds (`-O0`) and ASan/UBSan builds are also part of the CI matrix.
 * The CLI uses `char *` filenames; on Windows, non-ASCII paths are subject to
   the ANSI code page (use `wmain`-style handling if you need UTF-8 paths).
 
+## Verification log for v0.7.0
+
+* CI: 13 jobs green on the release commit; CTest 3/3 in Release, Debug and
+  ASan+UBSan locally.
+* The `-c` extension is checked against known values (22,000-byte file, CRC32
+  `0x62e2aedc`, validated with zlib), extra bytes after the payload are
+  detected, the output file is removed on failure, and `-c` from a pipe is
+  rejected.
+* 40 MB round trip with `-c` at `w14 l6`, size and CRC verified.
+* The Windows x86 release binary verifies a `-c` archive under Wine.
+
 ## Verification log for v0.6.0
 
 * CI: 13 jobs green on the release commit; CTest 3/3 in Release, Debug and
