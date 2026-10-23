@@ -47,6 +47,9 @@ Run against the exact tag (`git archive v0.5.0`), before freezing the release:
   architecture round trips (32→64 and 64→32) of 5 MB at `w11l4`, `w13l5`,
   `w14l6` and `w15l6`, plus the full suites on both architectures (12,285 +
   1,600 tests each, 0 failures).
+* Native **Windows 7 x86 (32-bit OS)**: covered by zpaq-std 1.6.0, which
+  creates and extracts `-ma:hs` levels 0/1/2 identically on Win7 x86 and x64,
+  and whose output is readable by zpaq 7.15 and zpaqfranz.
 * Edge sizes 0, 1, 2, 3, 16, 255, 256, 257, 1023 … 65,537, 1 MiB and 8 MiB:
   round trip OK and byte-identical to upstream 0.4.1 for `w11l4`, `w13l5` and
   `w14l6`.
