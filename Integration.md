@@ -58,5 +58,13 @@ is therefore a file replacement, not a library dependency.
 * Streams are byte-identical to upstream 0.4.1 for `w <= 14` (198
   file/parameter combinations verified), so existing archives remain valid.
 
-Pending verification on their side: `codec_check` under ASan/UBSan with
-corrupted blocks, ZPAQHS and zpaq 7.15 decoding, and Windows 7.
+Verified by `zpaq-std` on 2026-10-22:
+
+* levels 0, 1 and 2 produce byte-identical output to 0.4.1 on two corpora;
+* zpaq 7.15 (ZPAQHS) extracts every block identically;
+* `codec_check` under ASan/UBSan over ~69,000 damaged blocks: no memory errors
+  and no UBSan warnings;
+* compiles cleanly with their Makefile.
+
+`w15` stays disabled for now, by mutual agreement, until the ZPAQHS decoder
+supports it.
