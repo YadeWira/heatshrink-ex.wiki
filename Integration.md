@@ -68,3 +68,9 @@ Verified by `zpaq-std` on 2026-10-22:
 
 `w15` stays disabled for now, by mutual agreement, until the ZPAQHS decoder
 supports it.
+
+**Integrated** in zpaq-std `main` on 2026-10-23 (heatshrink-ex 0.5.0, tag
+`v0.5.0`, vendor tarball matched by sha256), with `-ma:hs` levels 0/1/2
+producing the same bytes as 0.4.1 and the codec info and license updated. It
+ships in the next zpaq-std release, after their own battery and native Windows
+7 x86/x64 testing.
