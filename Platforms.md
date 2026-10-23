@@ -37,6 +37,16 @@ Debug builds (`-O0`) and ASan/UBSan builds are also part of the CI matrix.
 * The CLI uses `char *` filenames; on Windows, non-ASCII paths are subject to
   the ANSI code page (use `wmain`-style handling if you need UTF-8 paths).
 
+## Verification log for v0.6.0
+
+* CI: 13 jobs green on the release commit; CTest 3/3 in Release, Debug and
+  ASan+UBSan locally.
+* New frame cases pass on Linux, macOS, MSVC and MinGW: auto-detection,
+  matching and contradictory `-w`/`-l`, truncated and bogus headers, empty
+  input, pipe use and `-w 15`.
+* Raw output re-checked byte-identical to upstream 0.4.1, and the release
+  Windows binaries (x86 under Wine) round trip a framed stream.
+
 ## Verification log for v0.5.0
 
 Run against the exact tag (`git archive v0.5.0`), before freezing the release:
