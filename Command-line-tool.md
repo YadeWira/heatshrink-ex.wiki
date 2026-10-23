@@ -15,6 +15,8 @@ streams are switched to binary mode, so piping does not corrupt data.
 | `-w SIZE` | base-2 log of the LZSS window size, 4..15 (default 11) |
 | `-l BITS` | back-reference length bits, 3..`w-1` (default 4) |
 | `-i SIZE` | decoder input buffer size in bytes (default 256) |
+| `-f` | encode: write an 8-byte frame header; decode: require one |
+| `-r` | decode: treat the input as raw, never as a framed stream |
 | `-v` | print input/output sizes and ratio |
 | `-V` | print version and exit |
 | `-h` | usage |
@@ -24,14 +26,40 @@ parsing.
 
 ## Examples
 
-    heatshrink -e data.bin data.hs          # compress
+    heatshrink -e data.bin data.hs          # compress (raw stream)
     heatshrink -d -w 11 -l 4 data.hs out.bin
+
+    heatshrink -e -f -w 13 -l 5 data.bin data.hs   # framed stream
+    heatshrink -d data.hs out.bin                  # settings come from the frame
 
     cat data.bin | heatshrink -e | ssh host 'heatshrink -d > data.bin'
 
     for w in 6 7 8 9 10 11 12 13 14 15; do
         heatshrink -e -v -w $w -l 4 data.bin /dev/null
     done
+
+## Framed streams
+
+`-f` writes an eight byte header in front of the bit stream:
+
+| offset | bytes | field |
+|---|---|---|
+| 0 | 4 | magic `H` `S` `H` `R` |
+| 4 | 1 | version (1) |
+| 5 | 1 | flags (0, reserved) |
+| 6 | 1 | `window_sz2` (4..15) |
+| 7 | 1 | `lookahead_sz2` (3..14) |
+
+The payload is still the raw heatshrink stream, so there is no length field and
+no checksum: integrity belongs to the container. Decoding detects the header by
+its magic and takes the settings from it; a command line `-w`/`-l` that
+contradicts the header is an error. `-f` on decode requires a framed input,
+`-r` forces raw interpretation (useful for the very unlikely raw stream that
+starts with the magic).
+
+Frames are opt-in: without `-f` the output is unchanged raw heatshrink, byte
+compatible with upstream 0.4.x. Binaries older than 0.6.0 will decode a framed
+file as garbage, so keep raw streams for embedded targets.
 
 ## The one thing everybody gets wrong
 
@@ -41,6 +69,9 @@ default (`-w 11`) a file compressed with `-w 10` produces garbage that looks lik
 a decoder bug — it is not. This is upstream's design decision (see
 [issue #56](https://github.com/atomicobject/heatshrink/issues/56)): the stream is
 raw LZSS, meant to be wrapped in whatever header your protocol uses.
+
+The exception is a framed stream (`-f`): the header carries `-w` and `-l`, so
+`heatshrink -d` alone is enough.
 
 Use `-v` to see the settings that were used:
 

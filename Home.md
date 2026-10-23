@@ -15,6 +15,7 @@ format change.
 | Windows x86 / x64 | not supported | MSVC 2017+ and MinGW-w64, **Windows 7 SP1+** |
 | macOS (Intel / Apple Silicon) | untested since Yosemite | CI on `macos-latest` |
 | `heatshrink` CLI on Windows | needs `getopt.h` / `err.h` | portable, binary-safe stdio, `-V` |
+| settings in the stream | no | optional 8-byte frame (`-f`), raw by default |
 | `-w 15` (15-bit window) | expands data (9/8) or hangs | works |
 | Empty input | crash (out-of-bounds read) | works |
 | `decoder_poll` with an exactly sized buffer | returns `MORE` forever | returns `EMPTY` |

@@ -2,10 +2,18 @@
 
 ### My decompressed file is corrupted / different size
 
-You decoded with different settings than you encoded. `-w` and `-l` are **not**
-stored in the stream. Decode with the same values (use `-v` when encoding to
-print them). This is the single most common report upstream (issues #56, #89,
-#93).
+You decoded with different settings than you encoded. In a raw stream `-w` and
+`-l` are **not** stored. Decode with the same values (use `-v` when encoding to
+print them), or encode with `-f` so that the eight byte frame header carries
+them and `-d` alone is enough. This is the single most common report upstream
+(issues #56, #89, #93).
+
+### Can I avoid repeating -w and -l when decoding?
+
+Yes, with a framed stream: `heatshrink -e -f ...` writes an eight byte header
+with the settings, and `heatshrink -d file.hs` reads them back. The payload is
+still the raw stream, so embedded decoders keep working on raw files. See
+[[Command line tool]].
 
 ### `-w 15` produces a bigger file
 
