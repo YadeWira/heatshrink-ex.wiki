@@ -36,3 +36,22 @@ Debug builds (`-O0`) and ASan/UBSan builds are also part of the CI matrix.
   independent; however no big endian target is in the CI matrix.
 * The CLI uses `char *` filenames; on Windows, non-ASCII paths are subject to
   the ANSI code page (use `wmain`-style handling if you need UTF-8 paths).
+
+## Verification log for v0.5.0
+
+Run against the exact tag (`git archive v0.5.0`), before freezing the release:
+
+* `ctest`: 3/3 in Release, Debug (`-O0`) and ASan+UBSan builds; CI green on the
+  13 job matrix.
+* Windows 7 SP1 x64 (native VM): x86 and x64 release binaries, cross
+  architecture round trips (32→64 and 64→32) of 5 MB at `w11l4`, `w13l5`,
+  `w14l6` and `w15l6`, plus the full suites on both architectures (12,285 +
+  1,600 tests each, 0 failures).
+* Edge sizes 0, 1, 2, 3, 16, 255, 256, 257, 1023 … 65,537, 1 MiB and 8 MiB:
+  round trip OK and byte-identical to upstream 0.4.1 for `w11l4`, `w13l5` and
+  `w14l6`.
+* 40 MB round trip at `w14l6` and `w15l6`, both decode with upstream 0.4.1.
+* Decoder fuzz under ASan/UBSan: 1,800 cases (random streams, valid streams,
+  mutated and truncated streams) with random `sink` chunks and `poll` buffer
+  sizes, all `w`/`l` values: no memory errors, no UBSan reports, no hangs, no
+  round-trip mismatches.
