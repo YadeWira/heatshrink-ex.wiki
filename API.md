@@ -66,7 +66,9 @@ Rules that matter:
 
 * `sink()` after `finish()` is a misuse (`HSER_SINK_ERROR_MISUSE`); `reset()`
   the state machine to reuse it.
-* `poll()` needs a non-empty output buffer.
+* `poll()` needs a non-empty output buffer: with a zero sized one it returns
+  `HSDR_POLL_ERROR_MISUSE` (the encoder returns `HSER_POLL_ERROR_MISUSE`), so a
+  caller cannot spin forever waiting for space it never gets.
 * `POLL_MORE` means "call again with space in the output buffer". As of 0.5.0
   the decoder no longer reports `MORE` when it is merely waiting for input, so
   a buffer that is exactly the size of the decoded data terminates correctly.

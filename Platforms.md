@@ -37,6 +37,18 @@ Debug builds (`-O0`) and ASan/UBSan builds are also part of the CI matrix.
 * The CLI uses `char *` filenames; on Windows, non-ASCII paths are subject to
   the ANSI code page (use `wmain`-style handling if you need UTF-8 paths).
 
+## Verification log for v0.7.2
+
+* Bug hunt before the release: 2000 library fuzz cases (random, mutated,
+  truncated and extended streams), 1000 CLI cases (malformed frames and random
+  arguments) under ASan+UBSan, a 19 case malformed header matrix, pipes and
+  `-i 1`; plus 400 random differential comparisons against 0.7.0 and the
+  one-byte chain path (identical bytes). All clean.
+* The new zero-sized output buffer test passes on x86_64, i686, and Windows 7
+  x86/x64 (12,286 + 1,600 tests).
+* `-v` output verified on real Windows 7 x86 and x64 (the `%llu` formatting
+  works with the msvcrt builds).
+
 ## Verification log for v0.7.1
 
 * The two-byte search chains produce **byte-identical output**: 240
