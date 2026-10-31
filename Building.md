@@ -17,6 +17,7 @@ as a convenience for POSIX hosts.
 | `HEATSHRINK_BUILD_CLI` | `ON` | build the `heatshrink` command line tool |
 | `HEATSHRINK_BUILD_TESTS` | `ON` | build the test suite (CTest) |
 | `HEATSHRINK_USE_INDEX` | `ON` | use the search index (faster, more RAM) |
+| `HEATSHRINK_HASH_BITS` | `9` | two-byte search chains: hash bits (0 = original one-byte chains, 1 KB less stack) |
 | `HEATSHRINK_WERROR` | `OFF` | treat warnings as errors |
 | `BUILD_SHARED_LIBS` | `OFF` | build `.so` / `.dylib` / `.dll` instead of static libraries |
 

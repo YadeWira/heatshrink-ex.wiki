@@ -57,6 +57,13 @@ heatshrink targets very small decoders and bounded memory, not maximum ratio.
 That is why it is used in bootloaders, firmware updaters and small embedded
 targets. If you can afford zlib, use zlib.
 
+### Does 0.7.1 change the compressed stream?
+
+No. The faster two-byte search chains only skip candidates that cannot produce
+a usable back-reference, so the output is byte-identical to 0.7.0 and to
+upstream 0.4.1 for the same input and settings. Only the encoder's speed
+changed (1.7x to 4.7x depending on the window size).
+
 ### Is the output compatible with upstream heatshrink?
 
 Yes for `-w 4` .. `-w 14`: byte-identical to 0.4.1, verified on 198

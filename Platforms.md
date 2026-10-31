@@ -37,6 +37,17 @@ Debug builds (`-O0`) and ASan/UBSan builds are also part of the CI matrix.
 * The CLI uses `char *` filenames; on Windows, non-ASCII paths are subject to
   the ANSI code page (use `wmain`-style handling if you need UTF-8 paths).
 
+## Verification log for v0.7.1
+
+* The two-byte search chains produce **byte-identical output**: 240
+  data/parameter combinations (windows 6..15, lookahead 3..5, eight files of
+  different kinds), the expected-byte vectors in the test suite, and the old
+  one-byte path (`HEATSHRINK_HASH_BITS=0`) all match.
+* CTest 3/3 in Release, Debug and ASan+UBSan; CI green on the 12 job matrix.
+* Encode speed on the 9.8 MB mixed corpus: 17.6 -> 30.2 MB/s at `w11l4`,
+  4.0 -> 17.0 at `w14l6`, 2.1 -> 9.9 at `w15l6`; a 40 MB file at `w14l6` goes
+  from 4.2 to 17.3 MB/s.
+
 ## Verification log for v0.7.0
 
 * CI: 13 jobs green on the release commit; CTest 3/3 in Release, Debug and
