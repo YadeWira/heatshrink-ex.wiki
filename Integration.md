@@ -69,10 +69,13 @@ Verified by `zpaq-std` on 2026-10-22:
 `w15` stays disabled for now, by mutual agreement, until the ZPAQHS decoder
 supports it.
 
-**Shipped** in [zpaq-std 1.7.0](https://github.com/YadeWira/zpaq-std/releases/tag/v1.7.0)
-(2026-10-23), after 1.6.0 introduced it. The six files vendored in its
-`compressors/hs` are byte-identical to tag `v0.7.0` (verified against the
-v1.7.0 tree), and `-ma:hs` output is unchanged since zpaq-std 1.6.0. Levels
+**Shipped** in [zpaq-std 2.0.3](https://github.com/YadeWira/zpaq-std/releases/tag/v2.0.3)
+(2026-10-31), after 1.6.0 introduced it. The six files vendored in its
+`compressors/hs` are byte-identical to tag `v0.7.2` (verified against the
+v2.0.3 tree), and `-ma:hs` output is unchanged since zpaq-std 1.6.0. Levels
 0/1/2 produce the same bytes as heatshrink 0.4.1; verified on native Windows 7
 x86 and x64, and the results are readable by zpaq 7.15, zpaqfranz and older
 zpaq-std releases.
+
+With 0.7.2 their 104 MB corpus takes 2.0 / 2.5 / 3.7 s for levels 0/1/2,
+down from 3.7 / 5.6 / 11.0 s with 0.7.0 and the same output.
