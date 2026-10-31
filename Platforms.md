@@ -28,6 +28,11 @@ Debug builds (`-O0`) and ASan/UBSan builds are also part of the CI matrix.
 
 * **Windows 7 SP1+** is the minimum. Nothing in the code needs APIs newer than
   the CRT; a `v141` (VS2017) toolset is enough.
+* **Windows XP SP3 x86** (beyond the supported range): the release x86 binary
+  runs there (PE subsystem 4.0, only basic KERNEL32 plus `msvcrt`), and the
+  full suite, `-v`, raw/`-f`/`-c` round trips, `-w 15`, `-i 1` and pipes were
+  tested on 2026-10-31. It is not a supported target, but nothing in the code
+  is known to prevent it.
 * **macOS**: no platform specific code; CI runs on Apple Silicon. Intel Macs
   are expected to work but are not in the matrix (the runner is arm64).
 * **ARM**: only cross compiled and emulated here. That proves correctness, not
