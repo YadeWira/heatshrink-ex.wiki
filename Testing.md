@@ -41,6 +41,19 @@ Release build passes.
 
 ## Verification logs
 
+### Unreleased: same-file guard on real Windows
+
+On 2026-12-03, static MinGW-w64 builds from commit `e5d17af` were run natively on the Windows 10
+VM (x86_64) and the Windows 7 SP1 VM (x86), with a 400,000-byte random input:
+
+* `-V`; raw round trip at `w11l4` and `w15l6`; `-c` round trip with size and CRC32 verified;
+  pipe (`type in | heatshrink -e > out`, then back) — all byte-identical.
+* Output equal to the input refused with exit 1 and the input intact, through the same path, a
+  hard link (`mklink /H`) and a symlink (`mklink`). Both VMs allow creating both link kinds.
+
+Every check passed on both VMs. These are not the release zips: the checklist repeats the run
+with the published binaries before a release.
+
 ### v0.7.2
 
 * 2,000 library fuzz cases (random, mutated, truncated and extended streams) and 1,000 CLI cases

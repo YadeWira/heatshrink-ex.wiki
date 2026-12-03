@@ -22,15 +22,16 @@ and Windows XP, which were verified manually.
 | Windows | x86_64 | MSVC 2022 | CI: build and tests |
 | Windows | x86, x86_64 | MinGW-w64 (MSYS2, Ninja) | CI: build and tests |
 | macOS | arm64 | Apple Clang | CI (Apple Silicon runner): build and tests |
-| Windows | x86_64 (and x86 under WOW64) | MinGW-w64 | **Windows 7 SP1 VM**, natively |
+| Windows | x86_64 | MinGW-w64, static | **Windows 10 VM**, natively (2026-12-03) |
+| Windows | x86 | MinGW-w64, static | **Windows 7 SP1 VM**, natively (2026-12-03) |
 
 That is twelve CI jobs: Linux x86_64 GCC, Clang, i686, shared, debug, sanitizers and AArch64; MSVC
 Win32 and x64; MinGW 32 and 64; macOS arm64.
 
 Rows marked CI are compiled and tested on GitHub's runners (Windows Server for the MSVC and MinGW
-jobs). Windows 7 is a manual VM run, not a CI job. The output-equals-input guard added in the
-unreleased CLI fix is exercised by the CLI test on the Windows CI jobs, but it still has to be run
-on the real Windows 10 and 7 VMs before a release, as the checklist requires.
+jobs). Windows 10 and Windows 7 are manual VM runs, not CI jobs; the output-equals-input guard and
+the round trips were exercised there on 2026-12-03 (see [Testing](Testing#unreleased-same-file-guard-on-real-windows)).
+The release checklist repeats the run with the published binaries.
 
 ## Notes
 
