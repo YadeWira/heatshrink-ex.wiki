@@ -1,48 +1,59 @@
 # heatshrink-ex
 
-A multiplatform fork of [heatshrink](https://github.com/atomicobject/heatshrink),
-the data compression/decompression library for embedded and real-time systems.
+A maintained line of [heatshrink](https://github.com/atomicobject/heatshrink), the LZSS
+compression library for embedded and real-time systems, with a portable build, a command-line tool
+and the upstream bitstream kept intact.
 
-**The bit stream is identical to upstream heatshrink 0.4.x.** Files compressed
-with this fork decode with the original tool and vice versa; no header, no
-format change.
+**Every stream heatshrink-ex has written, and every heatshrink 0.4.1 stream, still decodes** with
+the settings it was written with; for `-w 4..14` the streams are byte-identical to upstream 0.4.1
+in both directions.
 
-## Why this fork
+heatshrink compresses byte streams with LZSS using tens to hundreds of bytes of state. It is meant
+for devices that cannot afford a general-purpose codec, not for maximum ratio: on the Silesia
+corpus at the default settings it stores 47.9% of the input (2.09x), and incompressible data grows
+by 12.5% because every byte becomes a literal. See [Benchmarks](Benchmarks) for speeds and
+[Compatibility and format](Compatibility-and-format) for what the format does and does not carry.
 
-| | upstream | heatshrink-ex |
-|---|---|---|
-| Linux x86 / x86_64 / ARMv7 / AArch64 | via plain Makefile | CMake, 32 and 64 bit, static and shared |
-| Windows x86 / x64 | not supported | MSVC 2017+ and MinGW-w64, **Windows 7 SP1+** |
-| macOS (Intel / Apple Silicon) | untested since Yosemite | CI on `macos-latest` |
-| `heatshrink` CLI on Windows | needs `getopt.h` / `err.h` | portable, binary-safe stdio, `-V` |
-| settings in the stream | no | optional 8-byte frame (`-f`), raw by default |
-| integrity check | no | optional size + CRC32 in the frame (`-c`) |
-| `-w 15` (15-bit window) | expands data (9/8) or hangs | works |
-| Empty input | crash (out-of-bounds read) | works |
-| `decoder_poll` with an exactly sized buffer | returns `MORE` forever | returns `EMPTY` |
-| C++ / MSVC C mode | needs patches | `extern "C"`, no flexible array members |
+```sh
+heatshrink -e data.bin data.hs         # compress (raw stream, -w 11 -l 4 by default)
+heatshrink -d -w 11 -l 4 data.hs out   # decompress
+```
 
-## Quick start
+The settings are not stored in a raw stream: decode with the same `-w`/`-l`, or encode with `-f` so
+the 8-byte frame carries them, and add `-c` to also store and verify the size and a CRC32.
 
-    git clone https://github.com/YadeWira/heatshrink-ex
-    cd heatshrink-ex
-    cmake -S . -B build
-    cmake --build build
-    ctest --test-dir build
-    cmake --install build --prefix /usr/local
+## The c-ex family
 
-    echo "hello hello hello" | heatshrink -e - | heatshrink -d -
+| Project | Codec |
+|---|---|
+| [bcm-ex](https://github.com/YadeWira/bcm-ex) | BCM (BWT + arithmetic coding) |
+| **heatshrink-ex** | heatshrink (LZSS) |
+| [lizard-ex](https://github.com/YadeWira/lizard-ex) | Lizard (LZ5/LZ4 family) |
+| [lz5-ex](https://github.com/YadeWira/lz5-ex) | LZ5 |
+| [lzham-ex](https://github.com/YadeWira/lzham-ex) | LZHAM |
+| [ultra-fast-lzma2](https://github.com/YadeWira/ultra-fast-lzma2) | fast-lzma2 / LZMA2 |
+| [lzfse-ex](https://github.com/YadeWira/lzfse-ex) | LZFSE |
+| [FreeArc-ex](https://github.com/YadeWira/FreeArc-ex) | FreeArc archiver |
+
+These projects share a documentation and command-line standard; the code, the format and the
+version of each one stay independent.
 
 ## Documentation
 
-* [[Building]] — CMake options, cross compiling, installation
-* [[Platforms]] — what is verified where, and how
-* [[Command line tool]] — options and examples
-* [[API]] — encoder/decoder state machines, static and dynamic allocation
-* [[Integration]] — vendoring, CMake consumers, embedding in another project
-* [[FAQ]] — the classic "my output decodes to garbage" and friends
+* [Installing](Installing) — release archives, checksums, build and install
+* [Using heatshrink](Using-heatshrink) — every option, examples, pipes, exit codes
+* [Compatibility and format](Compatibility-and-format) — the bit stream, the frame header, the promise
+* [Benchmarks](Benchmarks) — ratio and speed, with the machine and the method
+* [Safety and robustness](Safety-and-robustness) — fuzzing, sanitizers, damaged input, what it does not do
+* [Library API](Library-API) — encoder/decoder state machines, static and dynamic allocation, integration
+* [Platforms](Platforms) — what is verified where, and by what
+* [Building](Building) — CMake options, cross compiling, installation
+* [Testing](Testing) — suites, CI matrix, what counts as passing
+* [Source layout](Source-layout) — file by file
+* [Releases](Releases) — version history, and whether the stream changed
+* [FAQ](FAQ) — "my output decodes to garbage" and friends
 
 ## License
 
-ISC, same as upstream. The original library is by Scott Vokes
-(`HEATSHRINK_AUTHOR` in `heatshrink_common.h`); see `LICENSE`.
+ISC, same as upstream. The original library is by Scott Vokes (`HEATSHRINK_AUTHOR` in
+`heatshrink_common.h`); see `LICENSE`.
